@@ -42,11 +42,11 @@ from island.shelf import ShelfPage
 from island.todo import Todo
 from island.water import Water
 
-CLOCK_PILL = (112.0, 30.0)  # idle: battery ring and the time
+CLOCK_PILL = (146.0, 38.0)  # idle: battery ring and the time
 MINIMAL = (53.0, 4.0)  # thin idle sliver (settings: When idle > Minimal)
 PEEK = (59.0, 8.0)  # the pill swells while the pointer rests on it, before opening
-COLLAPSED_PLAYING = (210.0, 32.0)  # playing: ring, time, waveform
-COLLAPSED_LYRICS = (380.0, 34.0)  # lyrics mode: the current line
+COLLAPSED_PLAYING = (270.0, 40.0)  # playing: ring, time, waveform
+COLLAPSED_LYRICS = (440.0, 42.0)  # lyrics mode: the current line
 FLOAT_GAP = 8.0  # floating style: the island hangs this far below the screen's top edge
 HUD = (300.0, 34.0)
 HUD_SECONDS = 1.5
@@ -929,21 +929,21 @@ class Island(QWidget):
         if self._lyric_pill():
             self._glow(p, path, r, alpha)
             p.setOpacity(alpha)
-            self._text(p, QRectF(r.left() + 10, r.top() + 6, 22, 22), "\u266A", 15, theme.TEXT_MUTED, Qt.AlignCenter)
+            self._text(p, QRectF(r.left() + 12, r.center().y() - 13, 26, 26), "\u266A", 18, theme.TEXT_MUTED, Qt.AlignCenter)
             line = self._lyric() if self.info.get("lyrics") else ""
-            box = QRectF(r.left() + 42, r.top(), r.width() - 84, r.height())
-            self._text(p, box, line or "Lyrics not available", 10, theme.TEXT if line else theme.TEXT_MUTED,
+            box = QRectF(r.left() + 48, r.top(), r.width() - 96, r.height())
+            self._text(p, box, line or "Lyrics not available", 12, theme.TEXT if line else theme.TEXT_MUTED,
                        Qt.AlignCenter, bold=bool(line), scroll=True)
             return
         p.setOpacity(alpha)
         cy = r.center().y()
         if self.battery is not None and self.show_ring:
-            self._draw_ring(p, QPointF(r.left() + 19, cy))
+            self._draw_ring(p, QPointF(r.left() + 24, cy))
         label = next((t for t in (pg.compact_text() for pg in self.pages) if t is not None), None)
-        self._text(p, QRectF(r.left() + 30, r.top(), r.width() - 60, r.height()), label or f"{datetime.now():%H:%M}",
-                   11, theme.TEXT, Qt.AlignCenter, bold=True)
+        self._text(p, QRectF(r.left() + 38, r.top(), r.width() - 76, r.height()), label or f"{datetime.now():%H:%M}",
+                   14, theme.TEXT, Qt.AlignCenter, bold=True)
         if self.info.get("playing"):
-            self._draw_wave(p, QPointF(r.right() - 22, cy))
+            self._draw_wave(p, QPointF(r.right() - 28, cy))
 
     def _draw_dots(self, p, r):
         """Page indicator: the current page is a 16 px pill, the rest 4 px dots; the pill glides as
