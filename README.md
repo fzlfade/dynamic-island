@@ -81,3 +81,7 @@ pyinstaller --noconfirm --onefile --windowed --name DynamicIsland --collect-subm
 ```
 
 The exe lands in `dist\`.
+
+## License
+
+[MIT](LICENSE): use, change and share it freely, including commercially; keep the copyright notice.
