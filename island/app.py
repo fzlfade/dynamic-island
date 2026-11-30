@@ -938,7 +938,7 @@ class Island(QWidget):
         p.setOpacity(alpha)
         cy = r.center().y()
         if self.battery is not None and self.show_ring:
-            self._draw_ring(p, QPointF(r.left() + 24, cy))
+            self._draw_ring(p, QPointF(r.left() + 26, cy), 1.4)  # 24 px in the pill
         label = next((t for t in (pg.compact_text() for pg in self.pages) if t is not None), None)
         self._text(p, QRectF(r.left() + 38, r.top(), r.width() - 76, r.height()), label or f"{datetime.now():%H:%M}",
                    14, theme.TEXT, Qt.AlignCenter, bold=True)
@@ -1049,20 +1049,20 @@ class Island(QWidget):
             p.setBrush(theme.DANGER)
             p.drawEllipse(QPointF(at.x() + 7, at.y() - 7), 2.5, 2.5)
 
-    def _draw_ring(self, p, c):
-        """Battery level as a green status ring, with a bolt while plugged in."""
+    def _draw_ring(self, p, c, k=1.0):
+        """Battery level as a green status ring (17 px at k=1), with a bolt while plugged in."""
         ac, pct, _ = self.battery
-        box = QRectF(c.x() - 8.5, c.y() - 8.5, 17, 17)
+        box = QRectF(c.x() - 8.5 * k, c.y() - 8.5 * k, 17 * k, 17 * k)
         p.setBrush(Qt.NoBrush)
-        p.setPen(QPen(theme.alpha(theme.SUCCESS, 70), 3))
+        p.setPen(QPen(theme.alpha(theme.SUCCESS, 70), 3 * k))
         p.drawEllipse(box)
-        p.setPen(QPen(theme.SUCCESS if pct > 20 or ac else theme.DANGER, 3, Qt.SolidLine, Qt.RoundCap))
+        p.setPen(QPen(theme.SUCCESS if pct > 20 or ac else theme.DANGER, 3 * k, Qt.SolidLine, Qt.RoundCap))
         p.drawArc(box, 90 * 16, -int(pct / 100 * 360 * 16))
         if ac:
             p.setPen(Qt.NoPen)
             p.setBrush(theme.TEXT)
-            p.drawPolygon([QPointF(c.x() + 1, c.y() - 5), QPointF(c.x() - 2.5, c.y() + 1), QPointF(c.x() - 0.2, c.y() + 1),
-                           QPointF(c.x() - 1, c.y() + 5), QPointF(c.x() + 2.5, c.y() - 1), QPointF(c.x() + 0.2, c.y() - 1)])
+            bolt = ((1, -5), (-2.5, 1), (-0.2, 1), (-1, 5), (2.5, -1), (0.2, -1))
+            p.drawPolygon([QPointF(c.x() + x * k, c.y() + y * k) for x, y in bolt])
 
     def _draw_art(self, p, rect, radius):
         clip = QPainterPath()
